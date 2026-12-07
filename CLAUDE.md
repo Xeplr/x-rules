@@ -27,6 +27,7 @@ Renderer → `resolveRules(rules, rows, valueOf)` (fills `resolved` for `needsRo
 - `src/rules.js` must have no `require`/`import` — a test greps the source for them.
 - `index.js` must stay a static object literal: `module.exports = require(...)` breaks Rollup named imports (see its header comment). Keep `index.mjs` in step by hand.
 - Unknown op → `matches()` returns `false`, never true.
+- `op: 'test'` is the host's own condition: `rule.test(actual) === true` (a function made at draw time, never saved). It is NOT in `OPERATORS` (no picker offers it); a throwing test is no match. BI colours by a Pulse rule this way.
 - `eq`/`neq` compare as numbers when both sides parse as numbers, else as lower-cased text; text ops are case-insensitive.
 - Dates compare as `YYYY-MM-DD` strings; a `Date` object is read in LOCAL time by `asDay()`, a string by its prefix.
 - `isHighest`/`isLowest` match nothing unless the rule went through `resolveRules()` first.

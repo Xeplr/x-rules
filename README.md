@@ -62,6 +62,7 @@ formatNumber(1234.5, { style: 'currency', currency: 'USD', decimals: 2 })   // �
 | `then` | returned by `resolveThen` | What to do about a match. **Not interpreted** — its vocabulary belongs to the renderer. |
 | `field` | no | The column to test — any column in the data, not only a displayed one. Your `valueOf` reads it. |
 | `target`, `series` | no | Part of the rule shape for renderers; ignored here. |
+| `test` | with `op: 'test'` | A function the host supplies, `(actual) → boolean`, made when the rules are drawn and never saved. |
 
 ## Operators
 
@@ -81,6 +82,7 @@ formatNumber(1234.5, { style: 'currency', currency: 'USD', decimals: 2 })   // �
 | `notEmpty` | is not blank | `noValue` | not blank |
 | `isHighest` | is the highest | `numeric`, `noValue`, `needsRows` | `actual` equals the highest number among the rows, as worked out by `resolveRules` |
 | `isLowest` | is the lowest | `numeric`, `noValue`, `needsRows` | … the lowest number among the rows |
+| `test` | — (not in `OPERATORS`) | | `rule.test(actual) === true`: a test the **host** supplies, for a condition this package cannot read itself — e.g. a performance rule's own "bad when `result < 0.92`" expression. Never offered by a picker; a missing function, or one that throws, is not a match. |
 
 Flags, for building a rule editor: `numeric` — only answers over numbers; `second` — needs `value2`; `noValue` — needs no `value`. `needsRows` — about ALL the rows, not one value: call `resolveRules(rules, rows, valueOf)` once per set of rows before matching ("the highest point green"). It returns the rules with `resolved` set (the highest or lowest number, or `null` when there is none); every other rule is returned unchanged. Without it, `isHighest`/`isLowest` match nothing, never a guess.
 

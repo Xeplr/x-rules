@@ -247,6 +247,17 @@ test('is the highest / is the lowest: about all the rows, resolved first', funct
   assert.ok(R.operatorGroups('number')[0].operators.some(function (x) { return x.key === 'isLowest'; }));
 });
 
+test('a test the host supplies (op test): its own function decides; never offered by a picker', function () {
+  var bad = { op: 'test', test: function (v) { return Number(v) < 0.92; }, then: { color: 'red' } };
+  assert.ok(R.matches(bad, 0.9) && R.matches(bad, '0.5'));
+  assert.ok(!R.matches(bad, 0.95));
+  assert.ok(!R.matches({ op: 'test' }, 1), 'no function: no match');
+  assert.ok(!R.matches({ op: 'test', test: function () { throw new Error('x'); } }, 1), 'a test that throws: no match');
+  assert.ok(!R.matches({ op: 'test', test: function () { return 1; } }, 1), 'only true matches, not truthy');
+  assert.deepStrictEqual(R.resolveThen([bad], function () { return 0.5; }), { color: 'red' });
+  assert.ok(!R.operator('test') && R.OPERATORS.every(function (o) { return o.key !== 'test'; }));
+});
+
 test('the ESM face exports resolveRules too', async function () {
   var M = await import('../index.mjs');
   assert.strictEqual(typeof M.resolveRules, 'function');

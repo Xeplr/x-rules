@@ -202,6 +202,15 @@ function matches(rule, actual) {
       var n = asText(rule.value);
       return n.length <= t.length && t.lastIndexOf(n) === t.length - n.length;
     }
+    // A test the HOST supplies: `rule.test(actual)`, a function made at draw
+    // time and never saved — e.g. a performance rule's own "bad when"
+    // expression, which this package cannot read (it has no dependencies).
+    // Not an operator a picker offers, so it is not in OPERATORS. Only `true`
+    // matches; a missing function or one that throws is not a match.
+    case 'test': {
+      if (typeof rule.test !== 'function') return false;
+      try { return rule.test(actual) === true; } catch (e) { return false; }
+    }
     // An operator nobody implements is not a match. Silently treating it as
     // one would style rows for a condition that was never evaluated.
     default: return false;
